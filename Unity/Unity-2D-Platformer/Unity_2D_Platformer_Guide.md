@@ -16,7 +16,7 @@ demonstrations and course exercises.
 1.  Open Unity Hub and create a project using the **Universal 2D**
     template.
 2.  Name it `Unity_2D_Platformer`.
-3.  In the `Assets` folder, create a folder named `Scenes`.
+3.  In `Assets`, create a folder named `Scenes`.
 4.  Save the scene as `01_2D_Basics`.
 
 ## 2. Understand the Unity Editor
@@ -35,9 +35,6 @@ Using **GameObject → 2D Object → Sprites**, create: - `Player` --
 Circle - `Coin` -- Circle - `Obstacle` -- Square - `Ground` -- Square -
 `Platform_01`, `Platform_02`, `Platform_03` -- Square - `Background` --
 Square
-
-Use the Transform component to set positions and scales. Use Sprite
-Renderer to set colours.
 
 Set the Background Sprite Renderer **Order in Layer** to `-10` so it
 renders behind the other objects.
@@ -58,65 +55,54 @@ framing differs.
   Obstacle      (4, -3.5, 0)         (1, 1, 1)
   Coin          (-3, 0, 0)           (0.5, 0.5, 1)
 
-Suggested colours: - Player: blue - Coin: gold/orange - Obstacle: red -
-Ground and platforms: a contrasting dark colour - Background: a
-contrasting colour
-
 ## 5. Add platform and obstacle colliders
 
-Add a `BoxCollider2D` component to: - `Ground` - `Platform_01` -
-`Platform_02` - `Platform_03` - `Obstacle`
+Add a `BoxCollider2D` component to Ground, all three platforms and
+Obstacle.
 
 ## 6. Configure Player physics
 
-Select `Player` and add: - `Rigidbody2D` - `CircleCollider2D`
+Select `Player` and add `Rigidbody2D` and `CircleCollider2D`.
 
 Configure `Rigidbody2D`: - Body Type: `Dynamic` - Gravity Scale: `1` -
 Constraints → Freeze Rotation Z: enabled
 
-Enter Play mode and verify that the Player falls under gravity and lands
-on the Ground or a platform.
+Test that the Player falls and lands on the Ground or a platform.
 
 ## 7. Create and assign the Ground layer
 
 1.  Open the **Layer** dropdown in the Inspector and choose **Add
     Layer**.
 2.  Create a layer named `Ground`.
-3.  Assign the `Ground` layer to `Ground`, `Platform_01`, `Platform_02`
-    and `Platform_03`.
+3.  Assign it to `Ground`, `Platform_01`, `Platform_02` and
+    `Platform_03`.
 4.  Assign `Obstacle` to `Ground` too if the Player should be able to
     stand and jump on it.
 
 ## 8. Create GroundCheck
 
-1.  In the Hierarchy, right-click `Player`.
-2.  Choose **Create Empty**.
-3.  Rename the child object `GroundCheck`.
-4.  Set its **local position** to:
-    -   X = `0`
-    -   Y = `-0.5`
-    -   Z = `0`
+1.  Right-click `Player` in the Hierarchy and choose **Create Empty**.
+2.  Rename the child `GroundCheck`.
+3.  Set its **local position** to X `0`, Y `-0.5`, Z `0`.
 
-**Troubleshooting note:** If ground detection remains `False`, check
-that GroundCheck is positioned just below the Player. In one test, it
-was accidentally set to local X = `6`, Y = `-2.66`. Changing it to
-`(0, -0.5, 0)` fixed ground detection and jumping.
+**Troubleshooting:** If ground detection stays `False`, check that
+GroundCheck is positioned just below the Player. During testing, an
+incorrect local position of X `6`, Y `-2.66` caused the issue. Setting
+it to `(0, -0.5, 0)` fixed ground detection and jumping.
 
 ## 9. Configure Active Input Handling
 
-The movement script in this exercise uses the legacy Input Manager API
-(`Input.GetAxis` and `Input.GetKeyDown`).
+The movement script uses the legacy Input Manager API (`Input.GetAxis`
+and `Input.GetKeyDown`).
 
 If Unity reports an input handling exception: 1. Stop Play mode. 2. Open
-**Edit → Project Settings → Player**. 3. Find **Other Settings →
-Configuration**. 4. Set **Active Input Handling** to `Both`. 5. Restart
-the Unity Editor if prompted.
+**Edit → Project Settings → Player**. 3. Under **Other Settings →
+Configuration**, set **Active Input Handling** to `Both`. 4. Restart
+Unity if prompted.
 
-## 10. Create the PlayerMovement script
+## 10. Create PlayerMovement.cs
 
-1.  In `Assets`, create a folder named `Scripts`.
-2.  Create a C# script named `PlayerMovement.cs`.
-3.  Replace its contents with:
+Create `Assets/Scripts/PlayerMovement.cs`:
 
 ``` csharp
 using UnityEngine;
@@ -162,52 +148,105 @@ public class PlayerMovement : MonoBehaviour
 }
 ```
 
-Unity 6 supports `Rigidbody2D.linearVelocity`, used here for the jump
+Attach the script to `Player` and configure: - Move Speed: `5` - Jump
+Force: `8` - Ground Check: drag the `GroundCheck` child Transform into
+the field. - Ground Layer: select `Ground`.
+
+Unity 6 supports `Rigidbody2D.linearVelocity`, used here for jump
 velocity.
 
-## 11. Attach and configure PlayerMovement
+## 11. Test movement and jumping
 
-1.  Select `Player`.
-2.  Attach `PlayerMovement.cs` to it.
-3.  Set the script fields in the Inspector:
+-   `A` / `D` or Left / Right Arrow: move left and right.
+-   `Space`: jump when GroundCheck detects a collider on the Ground
+    layer.
 
-  -----------------------------------------------------------------------
-  Field                               Value
-  ----------------------------------- -----------------------------------
-  Move Speed                          5
-
-  Jump Force                          8
-
-  Ground Check                        Drag the `GroundCheck` child
-                                      Transform into this field
-
-  Ground Layer                        Select `Ground`
-  -----------------------------------------------------------------------
-
-## 12. Test movement and jumping
-
-Enter Play mode and test: - `A` / `D` or Left / Right Arrow: move left
-and right. - `Space`: jump when GroundCheck detects a collider on the
-Ground layer.
-
-### Troubleshooting: jump does not work
-
-If the Player moves but cannot jump, check: 1. The `GroundCheck`
-reference is assigned in the `PlayerMovement` component. 2. The
-`Ground Layer` field is set to `Ground`, not `Nothing`. 3. Ground and
-platforms are assigned to the `Ground` layer. 4. GroundCheck has local
-position `(0, -0.5, 0)`.
-
-For temporary diagnosis, add this line immediately after the
-`Physics2D.OverlapCircle` check:
+If jumping does not work, check the GroundCheck reference, Ground Layer
+assignment and GroundCheck local position. For temporary diagnosis, add
+this after the `OverlapCircle` call:
 
 ``` csharp
 Debug.Log("Grounded: " + isGrounded);
 ```
 
-When the Player is standing on a surface assigned to the Ground layer,
-the Console should report `Grounded: True`. Remove the diagnostic log
-after testing.
+When standing on a surface assigned to the Ground layer, the Console
+should report `Grounded: True`. Remove the diagnostic log after testing.
+
+## 12. Create Player animation clips
+
+The project currently has three simple animation clips. These clips
+animate the Player's Transform properties. The Animator Controller and
+automatic transitions are a later exercise and have not yet been
+completed.
+
+Create a folder named `Assets/Animations` if it does not already exist.
+
+### 12.1 Player_Idle
+
+1.  Stop Play mode and select `Player`.
+2.  Open **Window → Animation → Animation**.
+3.  Click **Create** and save the clip as `Player_Idle` in
+    `Assets/Animations`.
+4.  Enable the Record button and add these Scale keyframes:
+
+  Time        Scale X   Scale Y   Scale Z
+  --------- --------- --------- ---------
+  0 sec           0.8       0.8         1
+  0.5 sec         0.9       0.9         1
+  1 sec           0.8       0.8         1
+
+5.  Disable Record.
+6.  Select the animation clip asset and enable **Loop Time** in its
+    Inspector.
+
+This creates a gentle pulsing effect while the Player is idle.
+
+### 12.2 Player_Walk
+
+1.  Select `Player` and create a new animation clip named `Player_Walk`
+    in `Assets/Animations`.
+2.  Enable Record and add Rotation Z keyframes:
+
+  Time         Rotation Z
+  ---------- ------------
+  0 sec              -10°
+  0.25 sec           +10°
+  0.5 sec            -10°
+
+3.  Disable Record.
+4.  Enable **Loop Time** for the clip.
+
+This creates a simple side-to-side tilting effect.
+
+### 12.3 Player_Jump
+
+1.  Select `Player` and create a new animation clip named `Player_Jump`
+    in `Assets/Animations`.
+2.  Enable Record and add Scale keyframes:
+
+  Time         Scale X   Scale Y   Scale Z
+  ---------- --------- --------- ---------
+  0 sec            0.8       0.8         1
+  0.15 sec         0.7       1.0         1
+  0.3 sec          0.8       0.8         1
+
+3.  Disable Record.
+4.  Disable **Loop Time** for the clip.
+
+This creates a short squash-and-stretch effect.
+
+### Animation status
+
+-   [x] `Player_Idle` clip created.
+-   [x] `Player_Walk` clip created.
+-   [x] `Player_Jump` clip created.
+-   [ ] Create/configure Animator Controller states and parameters.
+-   [ ] Add transitions so Idle, Walk and Jump switch automatically
+    based on movement and ground detection.
+
+The animation clips are created, but they are not yet connected to
+gameplay logic. The Animator transition exercise is intentionally left
+for a later step.
 
 ## 13. Current completion checklist
 
@@ -215,25 +254,24 @@ after testing.
 -   [x] Scene saved as `01_2D_Basics`.
 -   [x] Player, Coin, Obstacle, Ground, platforms and Background
     created.
--   [x] Environment arranged and colours assigned.
--   [x] Background sorting order set to `-10`.
--   [x] BoxCollider2D added to Ground, platforms and Obstacle.
+-   [x] Environment arranged.
+-   [x] Colliders added to Ground, platforms and Obstacle.
 -   [x] Player Rigidbody2D and CircleCollider2D configured.
 -   [x] Ground layer created and assigned.
--   [x] GroundCheck child created and correctly positioned.
+-   [x] GroundCheck created and correctly positioned.
 -   [x] Active Input Handling set to Both.
 -   [x] PlayerMovement script created and attached.
--   [x] Horizontal movement tested.
--   [x] Ground detection and jumping tested successfully.
+-   [x] Horizontal movement, ground detection and jumping tested.
+-   [x] Idle, Walk and Jump animation clips created.
 
 ## 14. Next steps
 
-The following activities are planned but not yet completed: 1. Create
-Idle, Walk and Jump animation clips. 2. Configure Animator parameters
-and transitions so animations switch automatically. 3. Create a reusable
-Coin Prefab. 4. Configure the Player tag and implement coin collection.
-5. Add an on-screen score counter (optional extension). 6. Build for
-Unity Web, test locally and deploy.
+1.  Configure Animator Controller states, parameters and transitions.
+2.  Create a reusable Coin Prefab.
+3.  Configure the Player tag and implement coin collection.
+4.  Add an on-screen score counter (optional).
+5.  Test gameplay and organise project assets.
+6.  Build for Unity Web, test locally and deploy.
 
 ## Suggested repository structure
 
@@ -245,6 +283,9 @@ Unity-2D-Platformer/
 │   ├── Scenes/
 │   │   └── 01_2D_Basics.unity
 │   ├── Animations/
+│   │   ├── Player_Idle.anim
+│   │   ├── Player_Walk.anim
+│   │   └── Player_Jump.anim
 │   └── Prefabs/
 ├── Packages/
 ├── ProjectSettings/
