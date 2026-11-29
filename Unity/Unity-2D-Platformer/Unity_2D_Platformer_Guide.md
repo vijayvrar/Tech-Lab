@@ -55,6 +55,30 @@ framing differs.
   Obstacle      (4, -3.5, 0)         (1, 1, 1)
   Coin          (-3, 0, 0)           (0.5, 0.5, 1)
 
+
+## 4.1 Space-theme colour palette
+
+Use the following colour palette for the scene elements. These colours match the space-themed Unity demo.
+
+| Scene element | Colour | Hex code |
+|---|---|---|
+| Background | Deep space navy | `#101A3A` |
+| Player | Bright space blue | `#0783E8` |
+| Platforms | Muted blue | `#536D9B` |
+| Coins | Orange | `#E8790B` |
+| Obstacle | Coral orange | `#E76F51` |
+| Ground grass | Fresh green | `#78C900` |
+| Ground soil | Dark earthy brown | `#6B321E` |
+
+### Applying colours in Unity
+
+1. Select the GameObject in the Hierarchy.
+2. In the Inspector, locate **Sprite Renderer → Color**.
+3. Click the colour swatch and enter the required hex code.
+
+**Ground texture note:** If using a `GroundVisual` child for the grass/soil texture, keep its Sprite Renderer colour white (`#FFFFFF`) to preserve the original texture colours. Do not change the Ground object's Transform or BoxCollider2D.
+
+
 ## 5. Add platform and obstacle colliders
 
 Add a `BoxCollider2D` component to Ground, all three platforms and
