@@ -60,15 +60,15 @@ framing differs.
 
 Use the following colour palette for the scene elements. These colours match the space-themed Unity demo.
 
-| Scene element | Colour | Hex code |
-|---|---|---|
-| Background | Deep space navy | `#101A3A` |
-| Player | Bright space blue | `#0783E8` |
-| Platforms | Muted blue | `#536D9B` |
-| Coins | Orange | `#E8790B` |
-| Obstacle | Coral orange | `#E76F51` |
-| Ground grass | Fresh green | `#78C900` |
-| Ground soil | Dark earthy brown | `#6B321E` |
+| Scene element | Hex code |
+|---|---|
+| Background | `#101A3A` |
+| Player | `#0783E8` |
+| Platforms | `#536D9B` |
+| Coins | `#E8790B` |
+| Obstacle | `#E76F51` |
+| Ground grass | `#78C900` |
+| Ground soil | `#6B321E` |
 
 ### Applying colours in Unity
 
