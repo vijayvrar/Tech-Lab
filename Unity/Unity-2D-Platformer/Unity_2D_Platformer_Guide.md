@@ -248,7 +248,54 @@ The animation clips are created, but they are not yet connected to
 gameplay logic. The Animator transition exercise is intentionally left
 for a later step.
 
-## 13. Current completion checklist
+## 13. Create a reusable Coin Prefab
+
+1. Select the `Coin` GameObject in the Hierarchy.
+2. Give its Sprite Renderer a gold/orange colour so it is easy to identify.
+3. Add a `CircleCollider2D` component.
+4. Enable **Is Trigger** on the CircleCollider2D. This allows the Player to overlap the coin without being blocked by it.
+5. Create `Assets/Prefabs`.
+6. Drag the Coin from the Hierarchy into `Assets/Prefabs` to create a Prefab.
+7. Drag multiple instances of the Coin Prefab into the scene and place them around the platforms.
+
+## 14. Implement coin collection
+
+### Set the Player tag
+
+1. Select `Player` in the Hierarchy.
+2. Set its Tag to `Player`. If the tag does not exist, choose **Add Tag**, create `Player`, then assign it to the Player GameObject.
+
+### Create CoinCollection.cs
+
+Create `Assets/Scripts/CoinCollection.cs`:
+
+```csharp
+using UnityEngine;
+
+public class CoinCollection : MonoBehaviour
+{
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            Destroy(gameObject);
+            Debug.Log("Coin Collected!");
+        }
+    }
+}
+```
+
+Attach `CoinCollection` to the Coin Prefab (not just one scene instance), then apply the Prefab changes if prompted. Each coin instance will now use the same collection behaviour.
+
+### Test coin collection
+
+1. Press Play.
+2. Move the Player into a coin.
+3. Confirm that the coin disappears and `Coin Collected!` appears in the Console.
+
+If the trigger does not fire, check that the Player is tagged `Player`, the Coin has a `CircleCollider2D` with **Is Trigger** enabled, and the Player has a Collider2D and Rigidbody2D.
+
+## 15. Current completion checklist
 
 -   [x] Unity 6.3 LTS Universal 2D project created.
 -   [x] Scene saved as `01_2D_Basics`.
@@ -263,15 +310,18 @@ for a later step.
 -   [x] PlayerMovement script created and attached.
 -   [x] Horizontal movement, ground detection and jumping tested.
 -   [x] Idle, Walk and Jump animation clips created.
+-   [x] Coin Prefab created and multiple instances placed in the scene.
+-   [x] Player tagged as `Player`.
+-   [x] CoinCollection script attached to the Coin Prefab.
+-   [x] Coin trigger collection tested successfully.
+-   [ ] Add an on-screen score counter.
 
-## 14. Next steps
+## 16. Next steps
 
-1.  Configure Animator Controller states, parameters and transitions.
-2.  Create a reusable Coin Prefab.
-3.  Configure the Player tag and implement coin collection.
-4.  Add an on-screen score counter (optional).
-5.  Test gameplay and organise project assets.
-6.  Build for Unity Web, test locally and deploy.
+1. Configure Animator Controller states, parameters and transitions.
+2. Add a UI score counter and connect it to coin collection.
+3. Test gameplay and organise project assets.
+4. Build for Unity Web, test locally and deploy.
 
 ## Suggested repository structure
 
@@ -279,7 +329,8 @@ for a later step.
 Unity-2D-Platformer/
 ├── Assets/
 │   ├── Scripts/
-│   │   └── PlayerMovement.cs
+│   │   ├── PlayerMovement.cs
+│   │   └── CoinCollection.cs
 │   ├── Scenes/
 │   │   └── 01_2D_Basics.unity
 │   ├── Animations/
@@ -287,6 +338,7 @@ Unity-2D-Platformer/
 │   │   ├── Player_Walk.anim
 │   │   └── Player_Jump.anim
 │   └── Prefabs/
+│       └── Coin.prefab
 ├── Packages/
 ├── ProjectSettings/
 ├── Documentation/
